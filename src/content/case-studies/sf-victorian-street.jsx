@@ -198,7 +198,7 @@ export default {
             label="Entry type"
             items={[
               { label: 'Raised, 6 steps', src: StoopRaised6, alt: 'A raised entry: six steps with turned balusters and ball-topped newels up to a double door' },
-              { label: 'Raised, 4 steps', src: StoopRaised4, alt: 'A short raised entry: four steps with solid cheek walls up to a red double door' },
+              { label: 'Raised, 4 steps', src: StoopRaised4, alt: 'A short raised entry: four steps between stepped cheek walls up to a red double door' },
               { label: 'Tall stoop', src: StoopTall, alt: 'A tall stoop: nineteen steps with railings up to a first-floor porch' },
               { label: 'On the street', src: EntryMix, alt: 'A row of houses with a single step, a raised entry and a tall stoop side by side' },
             ]}
