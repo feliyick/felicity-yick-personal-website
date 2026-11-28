@@ -390,7 +390,7 @@ export default {
         <>
           <ul>
             <li><strong>Synthetic data:</strong> I turned the street into a labelled dataset generator. See <a href="/project/synthetic-street-data">Synthetic street data</a>.</li>
-            <li><strong>Gaussian splats and simulation:</strong> capture the street as a splat scene, then drop a robot into it.</li>
+            <li><strong>A delivery robot:</strong> I want to use this to learn MuJoCo. The plan is to rebuild a generated house's stoop in the simulator from the per-house USD files and scene data, then have a robot walk up the sidewalk, find the right door, climb the stairs and press the doorbell.</li>
           </ul>
           <p>
             Houdini 20.5 (Apprentice) · VEX · Python · Solaris / USD · Karma CPU · MaterialX<br />
