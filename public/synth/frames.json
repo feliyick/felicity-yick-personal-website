@@ -99,11 +99,11 @@
    ]
   },
   {
-   "id": "cam_robot_golden_3",
-   "seed": 3,
+   "id": "cam_robot_golden_42",
+   "seed": 42,
    "look": "golden",
    "camera": "cam_robot",
-   "objects": 10,
+   "objects": 18,
    "layers": [
     "beauty",
     "class",
@@ -117,7 +117,7 @@
    "seed": 58,
    "look": "sunny",
    "camera": "cam_robot",
-   "objects": 14,
+   "objects": 15,
    "layers": [
     "beauty",
     "class",
@@ -191,6 +191,10 @@
   "15": {
    "name": "distant_building",
    "color": "#c8aa82"
+  },
+  "16": {
+   "name": "doorbell",
+   "color": "#ff3cc8"
   },
   "255": {
    "name": "ignore",

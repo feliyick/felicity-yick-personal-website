@@ -46,7 +46,7 @@ export default {
             { label: 'Wall', color: '#808080' }, { label: 'Window', color: '#00c8e6' }, { label: 'Door', color: '#00c864' },
             { label: 'Garage', color: '#e6dc00' }, { label: 'Bay', color: '#ff0080' }, { label: 'Stairs', color: '#ff9600' },
             { label: 'Porch', color: '#965ae6' }, { label: 'Roof', color: '#8c5028' }, { label: 'Ornament', color: '#ffffff' },
-            { label: 'Road', color: '#32323c' }, { label: 'Sidewalk', color: '#bebeb4' }, { label: 'Vegetation', color: '#288c28' },
+            { label: 'Doorbell', color: '#ff3cc8' }, { label: 'Road', color: '#32323c' }, { label: 'Sidewalk', color: '#bebeb4' }, { label: 'Vegetation', color: '#288c28' },
           ]} />
         </>
       ),
@@ -81,8 +81,9 @@ export default {
             whole.
           </p>
           <p>
-            For the houses, the classes are walls, windows, doors, garages, bays, stairs, porches, roofs, ornament and house
-            numbers. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
+            For the houses, the classes are walls, windows, doors, doorbells, garages, bays, stairs, porches, roofs, ornament
+            and house numbers. I added doorbells in preparation for the next step, a robotics-focused side project, so each
+            one is linked to its door and the scene file records where to press it. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
             classes, without separate IDs, since you wouldn't need to count those.
           </p>
         </>
@@ -112,11 +113,26 @@ export default {
             datasets.
           </p>
           <p>
-            In the USD stage, the faces are grouped by material, since that's how the materials get assigned. So the object
-            hierarchy (house, bay, window) lives in the primvars on each face rather than in the prim paths. The explorer
-            above shows both: the hierarchy built from those IDs, and the primvar values on the object you select. A next
-            step would be to restructure the stage so each object is its own prim, which is how tools like NVIDIA's
-            Replicator organise their scenes.
+            In the USD stage, each object is also its own prim, named after its label, with the class written on the prim in
+            the format Isaac Sim and Replicator read. So the labels exist twice: as primvars on every face, which Karma
+            renders into the label layers, and on the prims, for tools that work with USD directly. This is the hero
+            house's front door in the published file:
+          </p>
+          <pre><code>{`def Xform "door_300" (
+    apiSchemas = ["SemanticsLabelsAPI:class", "SemanticsAPI:Semantics"]
+    kind = "subcomponent"
+)
+{
+    token[] semantics:labels:class = ["door"]                  // Isaac Sim 4.5+
+    string semantic:Semantics:params:semanticData = "door"     // older Isaac versions
+    int sfh:instance_id = 1300                                 // the same ID as in the COCO file
+
+    def Xform "doorbell_350" ( ... )                           // class doorbell, inside its door
+    def Mesh "geo" { ... }                                     // subsets: door, trim, glass
+}`}</code></pre>
+          <p>
+            The rest of that restructure (instancing, payloads, one file per house) is on the{' '}
+            <a href="/project/sf-victorian-street">Painted Ladies</a> page, under Restructuring the USD.
           </p>
         </>
       ),
@@ -136,10 +152,11 @@ export default {
             <li>A scene file per seed with each house's door, stairs and porch boxes and the step sizes, in metres, for rebuilding the stoop in a physics simulator.</li>
           </ul>
           <p>
-            The full run was 10 seeds, 3 cameras (a street view, a sidewalk view and one at robot height, about 1.2 m off
-            the ground) and 2 lighting looks: 60 images and 2,286 labelled objects. An automatic check caught 4 frames
-            where a backdrop building sat right in front of the camera; I fixed the backdrop and rendered those again. The
-            whole run took about three hours on my Mac's CPU.
+            The full run is 10 seeds, 3 cameras (a street view, a sidewalk view and one at robot height, about 1.2 m off
+            the ground) and 2 lighting looks: 60 images and 2,292 labelled objects. An automatic check looks at every
+            frame before it goes in. On the first run it caught 4 frames where a backdrop building sat right in front of
+            the camera, so I fixed the backdrop; the latest run passed all 60. It takes about two and a half hours on my
+            Mac's CPU.
           </p>
           <table className="cs-table">
             <thead><tr><th>Class</th><th>Objects</th></tr></thead>
@@ -153,11 +170,14 @@ export default {
               <tr><td>Porch</td><td>104</td></tr>
               <tr><td>Stairs</td><td>98</td></tr>
               <tr><td>House number</td><td>22</td></tr>
+              <tr><td>Doorbell</td><td>6</td></tr>
             </tbody>
           </table>
           <p>
-            380 of those objects are linked to a parent, mostly windows inside bays. That's enough to test the pipeline, but
-            far too small to train a real model on. That would take hundreds or thousands of frames from overnight runs.
+            386 of those objects are linked to a parent, mostly windows inside bays, plus each doorbell to its door.
+            Doorbells are tiny at this resolution (a 7 × 11 cm plate), so only the six in the robot-height views are big
+            enough to count. That's a real small-object problem, and part of why the robot camera matters. The set is
+            enough to test the pipeline, but far too small to train a real model on. That would take hundreds or thousands of frames from overnight runs.
           </p>
         </>
       ),
@@ -191,8 +211,8 @@ export default {
   "category_id": 3,                 // door
   "instance_id": 1300,              // house 0 (the hero), object 300
   "bbox": [58, 222, 74, 95],        // x, y, width, height in pixels
-  "area": 4935,                     // visible pixels
-  "segmentation": { "size": [360, 640], "counts": [21193, 4, 303, ...] },
+  "area": 5041,                     // visible pixels
+  "segmentation": { "size": [360, 640], "counts": [21177, 1, 2, 1, ...] },
   "bbox_3d": [0.39, 0.18, -1.21, 2.57, 3.03, 0.06],   // world box, metres
   "parent_id": 0                    // not inside another object
 }`}</code></pre>

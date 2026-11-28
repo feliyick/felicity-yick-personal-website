@@ -1,4 +1,4 @@
-import { Media, Gallery, Switcher, Placeholder, Legend } from '../../components/case/blocks'
+import { Media, Gallery, Switcher, Placeholder, Legend, Stats } from '../../components/case/blocks'
 import GoldenWide from '../../images/SFVictorian/golden_cam_wide.jpg'
 import Reference1 from '../../images/SFVictorian/reference_1.jpg'
 import Reference2 from '../../images/SFVictorian/reference_2.jpg'
@@ -45,6 +45,14 @@ import BlockoutSeeds from '../../images/SFVictorian/blockout_seeds.mp4'
 import BlockoutSeedsPoster from '../../images/SFVictorian/blockout_seeds-poster.jpg'
 import ParamDemoPoster from '../../images/SFVictorian/param_demo-poster.jpg'
 import RowSweepPoster from '../../images/SFVictorian/sweep_row_count-poster.jpg'
+import StoopRaised6 from '../../images/SFVictorian/entry_raised_6.jpg'
+import StoopRaised4 from '../../images/SFVictorian/entry_raised_4.jpg'
+import StoopTall from '../../images/SFVictorian/entry_tall_stoop.jpg'
+import EntryMix from '../../images/SFVictorian/entry_mix_street.jpg'
+import UsdByMaterial from '../../images/SFVictorian/usd_by_material.jpg'
+import UsdByObject from '../../images/SFVictorian/usd_by_object.jpg'
+import UsdInstancing from '../../images/SFVictorian/usd_instancing.jpg'
+import { UsdPipeline, UsdTree } from '../../components/case/UsdDiagrams'
 
 // Repos
 const REPO = 'https://github.com/feliyick/sf-victorian-procedural'
@@ -183,6 +191,19 @@ export default {
             Anything that needs to line up is built from the same numbers. For example, the wall cut for the front door and the door frame inside it both read the same opening attributes, so no mix of porch, stairs or bays can make them drift apart. Every box also goes through one shared function that bevels its edges by an <strong>Edge Bevel</strong> parameter, so every edge picks up a thin highlight. That small bevel does a lot to stop the trim looking CG.
           </p>
           <Media src={SunnyStreet} alt="Street-level view of bay windows, garages and a stoop in sunlight" caption="Bays, hoods, garages and stoops, all built from the same opening attributes." />
+          <p>
+            Later I added a third kind of entry. Houses used to have either a single step at the sidewalk or a full flight of 16 to 24 steps up to a first-floor door, and nothing in between. Now there's also the <strong>raised entry</strong> that's everywhere in SF: a short flight of 4 to 8 steps up to a main floor that sits above a street-level garage. The stairs also got seeded sizes: risers from 15 to 19 cm and treads from 25 to 32 cm, so no two flights are quite the same. The landing always meets the door sill, so the step count follows from the height. Like everything else, each one is an <strong>Auto</strong> menu with ranges you can change, and I did it in preparation for a robotics side project where a robot has to climb these stoops.
+          </p>
+          <Switcher
+            label="Entry type"
+            items={[
+              { label: 'Raised, 6 steps', src: StoopRaised6, alt: 'A raised entry: six steps with turned balusters and ball-topped newels up to a double door' },
+              { label: 'Raised, 4 steps', src: StoopRaised4, alt: 'A short raised entry: four steps between stepped cheek walls up to a red double door' },
+              { label: 'Tall stoop', src: StoopTall, alt: 'A tall stoop: nineteen steps with railings up to a first-floor porch' },
+              { label: 'On the street', src: EntryMix, alt: 'A row of houses with a single step, a raised entry and a tall stoop side by side' },
+            ]}
+            caption="The three entry types, each with its own seeded riser and tread sizes."
+          />
 
           <h3>3. Roof and cornice</h3>
           <p>
@@ -283,6 +304,58 @@ export default {
       ),
     },
     {
+      id: 'usd',
+      title: 'Restructuring the USD',
+      body: (
+        <>
+          <p>
+            When I finished the street, the USD stage was split by material: one mesh held the siding of every house, one held all the trim, and one held every tree. That's the easiest way to assign materials, but it throws away what each thing is. A front door was just some faces inside the <code>door</code> mesh, and the only record of which house it belonged to was a number on each face. Tools built around USD, like NVIDIA's Isaac Sim and Replicator, expect the opposite: every object is its own prim, with its label on the prim.
+          </p>
+          <UsdTree />
+          <p>
+            So I restructured it. The labels the HDA already stamps on every face (what it is, which object, what it sits inside) now decide where it goes in the USD tree. Each house gets its own branch of real objects, and they nest the way they're built: a doorbell under its door, windows under their bay. Materials moved inside each mesh as subsets, so a door made of wood, glass and trim is still one door. A small Python LOP writes the class labels in the format Isaac Sim reads, along with the object IDs and USD model kinds.
+          </p>
+          <UsdPipeline />
+
+          <h3>Instancing</h3>
+          <p>
+            About half the scene's faces were foliage. Every tree crown, hedge and shrub was made of lumpy spheres, about 3,000 of them, and each one was unique geometry. Now the street places one point per blob, and eight prebuilt shapes are copied onto those points as a PointInstancer, each copy with its own size, spin and colour. The lamp posts use the other kind of instancing. They're all identical, but each one should still be its own labelled object, so each lamp is a native instance of one shared lamp asset.
+          </p>
+          <Switcher
+            label="USD structure view"
+            items={[
+              { label: 'Before: by material', src: UsdByMaterial, alt: 'The street from above, each colour one material: every house shares the same few colours' },
+              { label: 'After: by object', src: UsdByObject, alt: 'The same view, each window, wall, roof and door its own colour; all foliage one colour, lamps pink' },
+              { label: 'Instancing', src: UsdInstancing, alt: 'Grey street; tree crowns made of eight colours, one per shared blob shape; lamp posts pink' },
+            ]}
+            caption="The same shot three ways. Each colour is one material, then one USD object, then one shared shape: the eight blob shapes every tree is built from, and the single lamp asset (pink)."
+          />
+
+          <h3>Payloads</h3>
+          <p>
+            A production pipeline also needs to load the street in pieces. A publish script writes it out as a package: each house is its own file with just its geometry and labels, the street and backdrop get files of their own, the materials live in a separate looks layer, and a tiny root file pulls everything in as payloads. The whole street opens unloaded in about a hundredth of a second, you can load just the house you need, and a robotics scene can open a single house on its own.
+          </p>
+          <pre><code>{`usd_publish/street/
+  street_scene.usd     root: /World, one payload per house and street part      1.5 KB
+  looks.usd            material bindings + the MaterialX file                   6.8 KB
+  houses/house_0.usd   one house: geometry + semantic labels                    1.9 MB
+  houses/house_1 … 6   the rest of the row, one file each                   1.3–2.2 MB
+  street.usd           road, sidewalk, furniture, foliage instancer             2.4 MB
+  backdrop.usd         the block continuing, the city below                     1.6 MB
+  environment.usd      sky and clouds                                            96 KB`}</code></pre>
+          <Stats items={[
+            { value: '16 MB', label: 'geometry on disk, down from 60 MB' },
+            { value: '174k', label: 'faces stored, down from 338k (plus 3,045 instances)' },
+            { value: '11', label: 'primvars per mesh, down from 68' },
+            { value: '0.01 s', label: 'to open the whole street unloaded' },
+          ]} />
+          <p>
+            I checked each step against renders from before the change. The restructured stage renders the same as the old one, the published package renders pixel for pixel the same as the live scene, and the synthetic data label pass still produces the same classes and IDs.
+          </p>
+        </>
+      ),
+    },
+    {
       id: 'ai',
       title: 'How I worked with AI on this',
       body: (
@@ -321,7 +394,7 @@ export default {
           </p>
           <p>
             It works on any scene, not just this one, and installs with pip:{' '}
-            <a href={MCP_REPO} target="_blank" rel="noreferrer">houdini-mcp</a>. I used it for the later detail passes, the captures on this page and the{' '}
+            <a href={MCP_REPO} target="_blank" rel="noreferrer">houdini-mcp</a>. I used it for the later detail passes, the USD restructure, the captures on this page and the{' '}
             <a href="/project/synthetic-street-data">synthetic data</a> work.
           </p>
         </>
@@ -334,7 +407,7 @@ export default {
         <>
           <ul>
             <li><strong>Synthetic data:</strong> I turned the street into a labelled dataset generator. See <a href="/project/synthetic-street-data">Synthetic street data</a>.</li>
-            <li><strong>Gaussian splats and simulation:</strong> capture the street as a splat scene, then drop a robot into it.</li>
+            <li><strong>A delivery robot:</strong> I want to use this to learn MuJoCo. The plan is to rebuild a generated house's stoop in the simulator from the per-house USD files and scene data, then have a robot walk up the sidewalk, find the right door, climb the stairs and press the doorbell.</li>
           </ul>
           <p>
             Houdini 20.5 (Apprentice) · VEX · Python · Solaris / USD · Karma CPU · MaterialX<br />

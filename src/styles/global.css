@@ -327,3 +327,27 @@ html.custom-cursor #cur { display: block; }
 .cs-sec .cs-table { border-collapse: collapse; margin: 14px 0; font-size: 15px; min-width: 240px; }
 .cs-sec .cs-table th, .cs-sec .cs-table td { text-align: left; padding: 6px 18px 6px 0; border-bottom: 1.5px solid var(--ink); }
 .cs-sec .cs-table td:last-child, .cs-sec .cs-table th:last-child { text-align: right; padding-right: 0; }
+
+/* USD structure diagrams (components/case/UsdDiagrams.jsx) */
+.usd-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; position: relative; }
+.usd-col { background: var(--paper); border: var(--line); border-radius: 12px; padding: 14px 16px 6px; box-shadow: var(--shadow); position: relative; }
+.usd-col + .usd-col::before { content: "→"; position: absolute; left: -24px; top: 50%; transform: translateY(-50%); font: 700 20px/1 var(--hud); color: var(--coral); }
+.usd-col h4 { font: 600 15px/1.2 var(--hud); margin: 0 0 10px; color: var(--ink); }
+.usd-step { display: grid; gap: 3px; padding: 8px 0; border-top: 1.5px dashed rgba(29, 35, 64, .25); }
+.usd-step:first-of-type { border-top: none; }
+.usd-step code { justify-self: start; }
+.usd-step span { font-size: 14px; line-height: 1.4; color: var(--mute); }
+@media (max-width: 900px) {
+  .usd-cols { grid-template-columns: 1fr; gap: 26px; }
+  .usd-col + .usd-col::before { content: "↓"; left: 50%; top: -22px; transform: translateX(-50%); }
+}
+.usd-tree { background: var(--paper); border: var(--line); border-radius: 12px; padding: 12px 14px; font: 13px/1.45 ui-monospace, "SF Mono", Menlo, monospace; overflow-x: auto; }
+.usd-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; padding: 3px 0 3px calc(var(--d) * 20px); position: relative; }
+.usd-row::before { content: ""; position: absolute; left: calc(var(--d) * 20px - 12px); top: 0; bottom: 50%; width: 8px; border-left: 1.5px solid rgba(29, 35, 64, .3); border-bottom: 1.5px solid rgba(29, 35, 64, .3); }
+.usd-row[style*="--d: 0"]::before, .usd-row[style*="--d:0"]::before { display: none; }
+.usd-name { font-weight: 600; color: var(--ink); }
+.usd-type { font: 500 11px/1 var(--hud); border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 7px; background: var(--sky); }
+.usd-type.t-pointinstancer, .usd-type.t-instance { background: #d7f0c8; }
+.usd-type.t-component, .usd-type.t-assembly, .usd-type.t-group { background: #e3e6f6; }
+.usd-label { font: 500 11px/1 var(--hud); border-radius: 999px; padding: 4px 8px; background: var(--sun); color: var(--ink); }
+.usd-note { font: 13px/1.4 var(--body); color: var(--mute); }
