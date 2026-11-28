@@ -45,6 +45,10 @@ import BlockoutSeeds from '../../images/SFVictorian/blockout_seeds.mp4'
 import BlockoutSeedsPoster from '../../images/SFVictorian/blockout_seeds-poster.jpg'
 import ParamDemoPoster from '../../images/SFVictorian/param_demo-poster.jpg'
 import RowSweepPoster from '../../images/SFVictorian/sweep_row_count-poster.jpg'
+import StoopRaised6 from '../../images/SFVictorian/entry_raised_6.jpg'
+import StoopRaised4 from '../../images/SFVictorian/entry_raised_4.jpg'
+import StoopTall from '../../images/SFVictorian/entry_tall_stoop.jpg'
+import EntryMix from '../../images/SFVictorian/entry_mix_street.jpg'
 import UsdByMaterial from '../../images/SFVictorian/usd_by_material.jpg'
 import UsdByObject from '../../images/SFVictorian/usd_by_object.jpg'
 import UsdInstancing from '../../images/SFVictorian/usd_instancing.jpg'
@@ -187,6 +191,19 @@ export default {
             Anything that needs to line up is built from the same numbers. For example, the wall cut for the front door and the door frame inside it both read the same opening attributes, so no mix of porch, stairs or bays can make them drift apart. Every box also goes through one shared function that bevels its edges by an <strong>Edge Bevel</strong> parameter, so every edge picks up a thin highlight. That small bevel does a lot to stop the trim looking CG.
           </p>
           <Media src={SunnyStreet} alt="Street-level view of bay windows, garages and a stoop in sunlight" caption="Bays, hoods, garages and stoops, all built from the same opening attributes." />
+          <p>
+            Later I added a third kind of entry. Houses used to have either a single step at the sidewalk or a full flight of 16 to 24 steps up to a first-floor door, and nothing in between. Now there's also the <strong>raised entry</strong> that's everywhere in SF: a short flight of 4 to 8 steps up to a main floor that sits above a street-level garage. The stairs also got seeded sizes: risers from 15 to 19 cm and treads from 25 to 32 cm, so no two flights are quite the same. The landing always meets the door sill, so the step count follows from the height. Like everything else, each one is an <strong>Auto</strong> menu with ranges you can change, and I did it in preparation for a robotics side project where a robot has to climb these stoops.
+          </p>
+          <Switcher
+            label="Entry type"
+            items={[
+              { label: 'Raised, 6 steps', src: StoopRaised6, alt: 'A raised entry: six steps with turned balusters and ball-topped newels up to a double door' },
+              { label: 'Raised, 4 steps', src: StoopRaised4, alt: 'A short raised entry: four steps with solid cheek walls up to a red double door' },
+              { label: 'Tall stoop', src: StoopTall, alt: 'A tall stoop: nineteen steps with railings up to a first-floor porch' },
+              { label: 'On the street', src: EntryMix, alt: 'A row of houses with a single step, a raised entry and a tall stoop side by side' },
+            ]}
+            caption="The three entry types, each with its own seeded riser and tread sizes."
+          />
 
           <h3>3. Roof and cornice</h3>
           <p>

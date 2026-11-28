@@ -152,10 +152,11 @@ export default {
             <li>A scene file per seed with each house's door, stairs and porch boxes and the step sizes, in metres, for rebuilding the stoop in a physics simulator.</li>
           </ul>
           <p>
-            The full run was 10 seeds, 3 cameras (a street view, a sidewalk view and one at robot height, about 1.2 m off
-            the ground) and 2 lighting looks: 60 images and 2,286 labelled objects. An automatic check caught 4 frames
-            where a backdrop building sat right in front of the camera; I fixed the backdrop and rendered those again. The
-            whole run took about three hours on my Mac's CPU.
+            The full run is 10 seeds, 3 cameras (a street view, a sidewalk view and one at robot height, about 1.2 m off
+            the ground) and 2 lighting looks: 60 images and 2,292 labelled objects. An automatic check looks at every
+            frame before it goes in. On the first run it caught 4 frames where a backdrop building sat right in front of
+            the camera, so I fixed the backdrop; the latest run passed all 60. It takes about two and a half hours on my
+            Mac's CPU.
           </p>
           <table className="cs-table">
             <thead><tr><th>Class</th><th>Objects</th></tr></thead>
@@ -169,11 +170,14 @@ export default {
               <tr><td>Porch</td><td>104</td></tr>
               <tr><td>Stairs</td><td>98</td></tr>
               <tr><td>House number</td><td>22</td></tr>
+              <tr><td>Doorbell</td><td>6</td></tr>
             </tbody>
           </table>
           <p>
-            380 of those objects are linked to a parent, mostly windows inside bays. That's enough to test the pipeline, but
-            far too small to train a real model on. That would take hundreds or thousands of frames from overnight runs.
+            386 of those objects are linked to a parent, mostly windows inside bays, plus each doorbell to its door.
+            Doorbells are tiny at this resolution (a 7 × 11 cm plate), so only the six in the robot-height views are big
+            enough to count. That's a real small-object problem, and part of why the robot camera matters. The set is
+            enough to test the pipeline, but far too small to train a real model on. That would take hundreds or thousands of frames from overnight runs.
           </p>
         </>
       ),
@@ -207,8 +211,8 @@ export default {
   "category_id": 3,                 // door
   "instance_id": 1300,              // house 0 (the hero), object 300
   "bbox": [58, 222, 74, 95],        // x, y, width, height in pixels
-  "area": 4935,                     // visible pixels
-  "segmentation": { "size": [360, 640], "counts": [21193, 4, 303, ...] },
+  "area": 5041,                     // visible pixels
+  "segmentation": { "size": [360, 640], "counts": [21177, 1, 2, 1, ...] },
   "bbox_3d": [0.39, 0.18, -1.21, 2.57, 3.03, 0.06],   // world box, metres
   "parent_id": 0                    // not inside another object
 }`}</code></pre>
