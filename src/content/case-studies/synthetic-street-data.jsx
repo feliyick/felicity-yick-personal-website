@@ -46,7 +46,7 @@ export default {
             { label: 'Wall', color: '#808080' }, { label: 'Window', color: '#00c8e6' }, { label: 'Door', color: '#00c864' },
             { label: 'Garage', color: '#e6dc00' }, { label: 'Bay', color: '#ff0080' }, { label: 'Stairs', color: '#ff9600' },
             { label: 'Porch', color: '#965ae6' }, { label: 'Roof', color: '#8c5028' }, { label: 'Ornament', color: '#ffffff' },
-            { label: 'Road', color: '#32323c' }, { label: 'Sidewalk', color: '#bebeb4' }, { label: 'Vegetation', color: '#288c28' },
+            { label: 'Doorbell', color: '#ff3cc8' }, { label: 'Road', color: '#32323c' }, { label: 'Sidewalk', color: '#bebeb4' }, { label: 'Vegetation', color: '#288c28' },
           ]} />
         </>
       ),
@@ -81,8 +81,9 @@ export default {
             whole.
           </p>
           <p>
-            For the houses, the classes are walls, windows, doors, garages, bays, stairs, porches, roofs, ornament and house
-            numbers. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
+            For the houses, the classes are walls, windows, doors, doorbells, garages, bays, stairs, porches, roofs, ornament
+            and house numbers. The doorbell came from my robotics project, where a robot needs to find the door and press
+            the bell, so each one is linked to its door and the scene file records where to press it. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
             classes, without separate IDs, since you wouldn't need to count those.
           </p>
         </>
@@ -112,11 +113,26 @@ export default {
             datasets.
           </p>
           <p>
-            In the USD stage, the faces are grouped by material, since that's how the materials get assigned. So the object
-            hierarchy (house, bay, window) lives in the primvars on each face rather than in the prim paths. The explorer
-            above shows both: the hierarchy built from those IDs, and the primvar values on the object you select. A next
-            step would be to restructure the stage so each object is its own prim, which is how tools like NVIDIA's
-            Replicator organise their scenes.
+            In the USD stage, each object is also its own prim, named after its label, with the class written on the prim in
+            the format Isaac Sim and Replicator read. So the labels exist twice: as primvars on every face, which Karma
+            renders into the label layers, and on the prims, for tools that work with USD directly. This is the hero
+            house's front door in the published file:
+          </p>
+          <pre><code>{`def Xform "door_300" (
+    apiSchemas = ["SemanticsLabelsAPI:class", "SemanticsAPI:Semantics"]
+    kind = "subcomponent"
+)
+{
+    token[] semantics:labels:class = ["door"]                  // Isaac Sim 4.5+
+    string semantic:Semantics:params:semanticData = "door"     // older Isaac versions
+    int sfh:instance_id = 1300                                 // the same ID as in the COCO file
+
+    def Xform "doorbell_350" ( ... )                           // class doorbell, inside its door
+    def Mesh "geo" { ... }                                     // subsets: door, trim, glass
+}`}</code></pre>
+          <p>
+            The rest of that restructure (instancing, payloads, one file per house) is on the{' '}
+            <a href="/project/sf-victorian-street">Painted Ladies</a> page, under Restructuring the USD.
           </p>
         </>
       ),

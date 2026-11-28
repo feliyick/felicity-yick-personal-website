@@ -17,6 +17,21 @@ const frameName = (f) => [f.seed != null ? `Seed ${f.seed}` : null, CAMERA_NAMES
 
 const hashColor = (id) => [(id * 97) % 255, (id * 57) % 255, (id * 173) % 255]
 
+// The object's prim in the USD stage, from its ids (same rule as usd_structure in the house repo):
+// /World/houses/house_<h>/<class>_<local>, nested under its parent; ornament sits under the thing it decorates.
+const pad3 = (n) => String(n).padStart(3, '0')
+const ownerClass = (local) => local >= 100 && local < 200 ? 'bay' : local >= 200 && local < 300 ? 'window'
+  : local >= 300 && local < 400 ? 'door' : local >= 400 && local < 500 ? 'porch' : local >= 500 && local < 600 ? 'stairs'
+  : local >= 600 && local < 700 ? 'roof' : local >= 700 && local < 800 ? 'wall' : 'window'
+function usdPath(o, id, parent) {
+  id = Number(id)
+  if (!id || id < 1000) return null
+  const house = Math.floor(id / 1000) - 1, local = id % 1000
+  let name = o.class === 'ornament' ? `${ownerClass(local)}_${pad3(local)}/ornament` : `${o.class}_${pad3(local)}`
+  if (parent && o.parent) name = `${parent.class}_${pad3(Number(o.parent) % 1000)}/${name}`
+  return `/World/houses/house_${house}/${name}`
+}
+
 function TreeNode({ o, active, classes, onHover, onPick }) {
   return (
     <button type="button" className={'lx-node' + (Number(active) === o.id ? ' on' : '')}
@@ -179,6 +194,7 @@ export default function LabelExplorer({ base = '/synth/' }) {
               <div><dt>Pixels</dt><dd>{o.area}</dd></div>
               <div><dt>3D size (m)</dt><dd>{size3d ? size3d.join(' × ') : '—'}</dd></div>
             </dl>
+            {usdPath(o, shown.id, parent) && <div className="lx-usd"><span>Its USD prim (labelled class: {o.class})</span><code>{usdPath(o, shown.id, parent)}</code></div>}
             <div className="lx-usd"><span>USD primvars on its faces</span><code>primvars:semantic_id = {o.category_id}</code><code>primvars:instance_id = {shown.id}</code><code>primvars:parent_id = {o.parent || 0}</code></div>
             {pinned && <pre className="lx-json">{JSON.stringify({ instance_id: Number(shown.id), ...o }, null, 1)}</pre>}
           </>

@@ -1,4 +1,4 @@
-import { Media, Gallery, Switcher, Placeholder, Legend } from '../../components/case/blocks'
+import { Media, Gallery, Switcher, Placeholder, Legend, Stats } from '../../components/case/blocks'
 import GoldenWide from '../../images/SFVictorian/golden_cam_wide.jpg'
 import Reference1 from '../../images/SFVictorian/reference_1.jpg'
 import Reference2 from '../../images/SFVictorian/reference_2.jpg'
@@ -45,6 +45,10 @@ import BlockoutSeeds from '../../images/SFVictorian/blockout_seeds.mp4'
 import BlockoutSeedsPoster from '../../images/SFVictorian/blockout_seeds-poster.jpg'
 import ParamDemoPoster from '../../images/SFVictorian/param_demo-poster.jpg'
 import RowSweepPoster from '../../images/SFVictorian/sweep_row_count-poster.jpg'
+import UsdByMaterial from '../../images/SFVictorian/usd_by_material.jpg'
+import UsdByObject from '../../images/SFVictorian/usd_by_object.jpg'
+import UsdInstancing from '../../images/SFVictorian/usd_instancing.jpg'
+import { UsdPipeline, UsdTree } from '../../components/case/UsdDiagrams'
 
 // Repos
 const REPO = 'https://github.com/feliyick/sf-victorian-procedural'
@@ -283,6 +287,58 @@ export default {
       ),
     },
     {
+      id: 'usd',
+      title: 'Restructuring the USD',
+      body: (
+        <>
+          <p>
+            When I finished the street, the USD stage was split by material: one mesh held the siding of every house, one held all the trim, and one held every tree. That's the easiest way to assign materials, but it throws away what each thing is. A front door was just some faces inside the <code>door</code> mesh, and the only record of which house it belonged to was a number on each face. Tools built around USD, like NVIDIA's Isaac Sim and Replicator, expect the opposite: every object is its own prim, with its label on the prim.
+          </p>
+          <UsdTree />
+          <p>
+            So I restructured it. The labels the HDA already stamps on every face (what it is, which object, what it sits inside) now decide where it goes in the USD tree. Each house gets its own branch of real objects, and they nest the way they're built: a doorbell under its door, windows under their bay. Materials moved inside each mesh as subsets, so a door made of wood, glass and trim is still one door. A small Python LOP writes the class labels in the format Isaac Sim reads, along with the object IDs and USD model kinds.
+          </p>
+          <UsdPipeline />
+
+          <h3>Instancing</h3>
+          <p>
+            About half the scene's faces were foliage. Every tree crown, hedge and shrub was made of lumpy spheres, about 3,000 of them, and each one was unique geometry. Now the street places one point per blob, and eight prebuilt shapes are copied onto those points as a PointInstancer, each copy with its own size, spin and colour. The lamp posts use the other kind of instancing. They're all identical, but each one should still be its own labelled object, so each lamp is a native instance of one shared lamp asset.
+          </p>
+          <Switcher
+            label="USD structure view"
+            items={[
+              { label: 'Before: by material', src: UsdByMaterial, alt: 'The street from above, each colour one material: every house shares the same few colours' },
+              { label: 'After: by object', src: UsdByObject, alt: 'The same view, each window, wall, roof and door its own colour; all foliage one colour, lamps pink' },
+              { label: 'Instancing', src: UsdInstancing, alt: 'Grey street; tree crowns made of eight colours, one per shared blob shape; lamp posts pink' },
+            ]}
+            caption="The same shot three ways. Each colour is one material, then one USD object, then one shared shape: the eight blob shapes every tree is built from, and the single lamp asset (pink)."
+          />
+
+          <h3>Payloads</h3>
+          <p>
+            A production pipeline also needs to load the street in pieces. A publish script writes it out as a package: each house is its own file with just its geometry and labels, the street and backdrop get files of their own, the materials live in a separate looks layer, and a tiny root file pulls everything in as payloads. The whole street opens unloaded in about a hundredth of a second, you can load just the house you need, and a robotics scene can open a single house on its own.
+          </p>
+          <pre><code>{`usd_publish/street/
+  street_scene.usd     root: /World, one payload per house and street part      1.5 KB
+  looks.usd            material bindings + the MaterialX file                   6.8 KB
+  houses/house_0.usd   one house: geometry + semantic labels                    1.9 MB
+  houses/house_1 … 6   the rest of the row, one file each                   1.3–2.2 MB
+  street.usd           road, sidewalk, furniture, foliage instancer             2.4 MB
+  backdrop.usd         the block continuing, the city below                     1.6 MB
+  environment.usd      sky and clouds                                            96 KB`}</code></pre>
+          <Stats items={[
+            { value: '16 MB', label: 'geometry on disk, down from 60 MB' },
+            { value: '174k', label: 'faces stored, down from 338k (plus 3,045 instances)' },
+            { value: '11', label: 'primvars per mesh, down from 68' },
+            { value: '0.01 s', label: 'to open the whole street unloaded' },
+          ]} />
+          <p>
+            I checked each step against renders from before the change. The restructured stage renders the same as the old one, the published package renders pixel for pixel the same as the live scene, and the synthetic data label pass still produces the same classes and IDs.
+          </p>
+        </>
+      ),
+    },
+    {
       id: 'ai',
       title: 'How I worked with AI on this',
       body: (
@@ -321,7 +377,7 @@ export default {
           </p>
           <p>
             It works on any scene, not just this one, and installs with pip:{' '}
-            <a href={MCP_REPO} target="_blank" rel="noreferrer">houdini-mcp</a>. I used it for the later detail passes, the captures on this page and the{' '}
+            <a href={MCP_REPO} target="_blank" rel="noreferrer">houdini-mcp</a>. I used it for the later detail passes, the USD restructure, the captures on this page and the{' '}
             <a href="/project/synthetic-street-data">synthetic data</a> work.
           </p>
         </>
