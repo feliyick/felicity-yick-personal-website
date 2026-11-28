@@ -82,8 +82,8 @@ export default {
           </p>
           <p>
             For the houses, the classes are walls, windows, doors, doorbells, garages, bays, stairs, porches, roofs, ornament
-            and house numbers. The doorbell came from my robotics project, where a robot needs to find the door and press
-            the bell, so each one is linked to its door and the scene file records where to press it. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
+            and house numbers. I added doorbells in preparation for the next step, a robotics-focused side project, so each
+            one is linked to its door and the scene file records where to press it. The street (road, sidewalk, trees, street furniture and the buildings in the distance) only gets
             classes, without separate IDs, since you wouldn't need to count those.
           </p>
         </>
