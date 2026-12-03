@@ -1,13 +1,18 @@
 // Building blocks used inside case-study section bodies (src/content/case-studies/*.jsx).
 import { useState } from 'react'
 
-export function Media({ src, video, poster, alt = '', caption, maxWidth }) {
+// React can reuse a <video> from a muted autoplay clip and leave it muted; force sound on for videos with controls
+const unmute = (el) => { if (el) { el.muted = false; el.defaultMuted = false; el.removeAttribute('muted') } }
+
+export function Media({ src, video, poster, alt = '', caption, maxWidth, controls }) {
   return (
     <figure className="media-block" style={{ margin: '22px 0', maxWidth }}>
-      {video ? (
-        <video src={video} poster={poster} autoPlay loop muted playsInline preload="metadata" aria-label={alt || caption} />
+      {video && controls ? (
+        <video key={`sound-${video}`} ref={unmute} src={video} poster={poster} controls playsInline preload="metadata" aria-label={alt || caption} />
+      ) : video ? (
+        <video src={video} poster={poster} autoPlay loop muted playsInline preload="metadata" aria-label={alt || caption} data-zoom tabIndex={0} />
       ) : (
-        <img src={src} alt={alt} loading="lazy" decoding="async" />
+        <img src={src} alt={alt} loading="lazy" decoding="async" data-zoom tabIndex={0} />
       )}
       {caption && <figcaption>{caption}</figcaption>}
     </figure>
@@ -20,9 +25,9 @@ export function Gallery({ items = [], cols = 2, aspect }) {
       {items.map((it, i) => (
         <figure key={i}>
           {it.video ? (
-            <video src={it.video} poster={it.poster} autoPlay loop muted playsInline preload="metadata" aria-label={it.alt} />
+            <video src={it.video} poster={it.poster} autoPlay loop muted playsInline preload="metadata" aria-label={it.alt} data-zoom tabIndex={0} />
           ) : (
-            <img src={it.src} alt={it.alt || ''} loading="lazy" decoding="async" />
+            <img src={it.src} alt={it.alt || ''} loading="lazy" decoding="async" data-zoom tabIndex={0} />
           )}
           {it.caption && <figcaption>{it.caption}</figcaption>}
         </figure>

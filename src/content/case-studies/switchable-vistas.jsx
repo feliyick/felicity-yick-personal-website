@@ -1,6 +1,12 @@
 import { Media } from '../../components/case/blocks'
 import VistasFarField from '../../images/work/meta/switchable-vistas/vistas-far-field.jpg'
 import VistasPocketContent from '../../images/work/meta/switchable-vistas/vistas-pocket-content.jpg'
+import VistasEnvironments from '../../images/work/meta/switchable-vistas/vistas-environments.mp4'
+import VistasEnvironmentsPoster from '../../images/work/meta/switchable-vistas/vistas-environments-poster.jpg'
+import ConnectKeynote from '../../images/work/meta/switchable-vistas/connect-2025-keynote.mp4'
+import ConnectKeynotePoster from '../../images/work/meta/switchable-vistas/connect-2025-keynote-poster.jpg'
+import ConnectBosworth from '../../images/work/meta/switchable-vistas/connect-2025-bosworth.mp4'
+import ConnectBosworthPoster from '../../images/work/meta/switchable-vistas/connect-2025-bosworth-poster.jpg'
 
 export default {
   slug: 'switchable-vistas',
@@ -15,8 +21,7 @@ export default {
     tools: ['Python', 'Unreal Engine', 'USD', 'Lightmap Baking', 'Quest'],
   },
   links: [],
-  hero: VistasFarField,
-  heroVideo: undefined,
+  hero: false,
   sections: [
     {
       id: 'vista-themes',
@@ -27,6 +32,26 @@ export default {
             Each vista swaps both the far-field scenery and the in-footprint pocket content,
             giving the home environment a fully coherent reskin per theme.
           </p>
+          <Media
+            video={VistasEnvironments}
+            poster={VistasEnvironmentsPoster}
+            alt="Flythrough of the Switchable Vistas environments"
+            caption="The Switchable Vistas environments, as shown at Meta Connect 2025."
+          />
+          <Media
+            video={ConnectKeynote}
+            poster={ConnectKeynotePoster}
+            controls
+            alt="Mark Zuckerberg presenting the immersive home at the Meta Connect 2025 keynote"
+            caption="Mark Zuckerberg presents the immersive home at the Meta Connect 2025 opening keynote."
+          />
+          <Media
+            video={ConnectBosworth}
+            poster={ConnectBosworthPoster}
+            controls
+            alt="Andrew Bosworth presenting the immersive home and its vistas at Meta Connect 2025"
+            caption="Andrew Bosworth walks through the immersive home and its vistas at Meta Connect 2025."
+          />
           <Media
             src={VistasFarField}
             alt="Far-field scenery: Midnight, Valley, and Oceanarium vistas"

@@ -6,7 +6,8 @@ import work from '../data/work'
 export default function CaseStudy({ study }) {
   const [activeSec, setActiveSec] = useState(study.sections[0]?.id)
   const gridItem = work.find((w) => w.path === study.path)
-  const hero = study.hero || gridItem?.image
+  // hero: false = no header image (otherwise it falls back to the grid thumbnail)
+  const hero = study.hero === false ? null : study.hero || gridItem?.image
   const listed = work.filter((w) => !w.locked && !w.hidden)
   const idx = listed.findIndex((w) => w.path === study.path)
   const next = listed[(idx + 1) % listed.length]
@@ -59,8 +60,8 @@ export default function CaseStudy({ study }) {
         {(study.heroVideo || hero) && (
           <figure className={`cs-hero${study.heroUncropped ? ' uncropped' : ''}`} style={{ marginInline: 0 }}>
             {study.heroVideo
-              ? <video src={study.heroVideo} poster={hero} autoPlay loop muted playsInline />
-              : <img src={hero} alt="" />}
+              ? <video src={study.heroVideo} poster={hero} autoPlay loop muted playsInline aria-label={study.title} data-zoom tabIndex={0} />
+              : <img src={hero} alt={study.title} data-zoom tabIndex={0} />}
           </figure>
         )}
         <div className="cs-body">

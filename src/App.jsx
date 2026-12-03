@@ -3,6 +3,7 @@ import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import Nav from './components/Nav'
 import Footer from './components/Footer'
 import Cursor from './components/Cursor'
+import Lightbox from './components/Lightbox'
 import Home from './views/Home'
 import CaseStudy from './views/CaseStudy'
 import NotFound from './views/NotFound'
@@ -30,6 +31,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
+      <Lightbox />
       <Cursor />
     </>
   )

@@ -55,8 +55,8 @@ export default function Home() {
             <RoleCycle roles={ROLES} />
             <ul className="bio">
               <li><PixelIcon name="cube" /><span>Creation Pipelines at <a href="https://about.meta.com/realitylabs/" target="_blank" rel="noreferrer">Meta Reality Labs</a> (Contract)</span></li>
-              <li><PixelIcon name="book" /><span>BSE in Computer Graphics at <b>UPenn</b></span></li>
-              <li><PixelIcon name="rewind" /><span>Previously: <b>TikTok</b></span></li>
+              <li><PixelIcon name="book" /><span>BSE in Computer Graphics at the <a href="https://www.upenn.edu/" target="_blank" rel="noreferrer">University of Pennsylvania</a></span></li>
+              <li><PixelIcon name="rewind" /><span>Previously: <a href="https://effecthouse.tiktok.com/" target="_blank" rel="noreferrer">TikTok</a></span></li>
             </ul>
             <div className="btns">
               <a className="btn primary" href={RESUME_URL} target="_blank" rel="noreferrer">Résumé</a>

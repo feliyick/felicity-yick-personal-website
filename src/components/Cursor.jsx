@@ -3,12 +3,15 @@ import { STAR_FILL, STAR_INK } from './PixelStar'
 
 /* Pixel-art cursor with a sparkle trail (desktop / fine pointers only).
    Label: any element with data-cursor="..." shows that text next to the cursor.
-   Hand: links, buttons, and anything with data-hand. The island canvas updates its own data-cursor on hover. */
+   Hand: links, buttons, and anything with data-hand. Magnifier: images and looping clips with data-zoom (see Lightbox). The island canvas updates its own data-cursor on hover. */
 
 const ARROW = ['X...........','XX..........','XHX.........','XOOX........','XOOOX.......','XOOOOX......','XOOOOOX.....','XOOOOOOX....',
   'XOOOOOOOX...','XOOOOOOOOX..','XOOOOOOOOOX.','XOOOOOOXXXXX','XOOOXOOX....','XOOXXOOX....','XOX..XOOX...','XX...XOOX...','X.....XOOX..','......XOOX..','.......XX...']
 const HAND = ['....XX........','...XHOX.......','...XOOX.......','...XOOX.......','...XOOXXX.....','...XOOXOOXXX..','.XXXOOXOOXOOXX','XOOXOOOOOOOOOX',
   'XOOXOOOOOOOOOX','.XOOOOOOOOOOOX','..XOOOOOOOOOOX','..XOOOOOOOOOX.','...XOOOOOOOOX.','...XOOOOOOOX..','....XOOOOOOX..','....XXXXXXXX..']
+
+const ZOOM = ['...XXXXX.......','.XXOOOOOXX.....','.XOOOOOOOX.....','XOOOOHOOOOX....','XOOOOHOOOOX....','XOOHHHHHOOX....','XOOOOHOOOOX....',
+  'XOOOOHOOOOX....','.XOOOOOOOX.....','.XXOOOOOXXX....','...XXXXX.XXX...','..........XXX..','...........XXX.','............XXX']
 
 function sprite(rows, fill, cls) {
   const w = Math.max(...rows.map((r) => r.length))
@@ -46,7 +49,7 @@ export default function Cursor() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const cur = curRef.current
     const tag = cur.querySelector('.tag')
-    cur.insertAdjacentHTML('afterbegin', sprite(ARROW, '#f0408c', 'arrow') + sprite(HAND, '#ffc9e0', 'hand'))
+    cur.insertAdjacentHTML('afterbegin', sprite(ARROW, '#f0408c', 'arrow') + sprite(HAND, '#ffc9e0', 'hand') + sprite(ZOOM, '#f0408c', 'zoom'))
     const root = document.documentElement
     root.classList.add('custom-cursor')
 
@@ -84,8 +87,10 @@ export default function Cursor() {
       const el = target && target.closest ? target : null
       const labelled = el?.closest('[data-cursor]')
       const clickable = el?.closest('a,button,summary,label,[data-hand]')
+      const zoom = !!el?.closest('[data-zoom]')
       const label = labelled ? labelled.dataset.cursor : ''
-      cur.classList.toggle('is-hand', !!clickable || (labelled && labelled.hasAttribute('data-hand')))
+      cur.classList.toggle('is-zoom', zoom)
+      cur.classList.toggle('is-hand', !zoom && (!!clickable || (labelled && labelled.hasAttribute('data-hand'))))
       if (tag.textContent !== label) tag.textContent = label
       cur.classList.toggle('show-tag', !!label)
     }
