@@ -70,7 +70,7 @@ export function Switcher({ items = [], caption, label = 'Version', maxWidth }) {
       </div>
       <div className="switch-stack" style={maxWidth ? { maxWidth } : undefined}>
         {items.map((it, i) => (
-          <img key={it.label} src={it.src} alt={it.alt || it.label} className={on === i ? 'on' : ''} aria-hidden={on !== i} decoding="async" />
+          <img key={it.label} src={it.src} alt={it.alt || it.label} className={on === i ? 'on' : ''} aria-hidden={on !== i} decoding="async" data-zoom data-label={it.label} tabIndex={on === i ? 0 : -1} />
         ))}
       </div>
       {caption && <figcaption>{caption}</figcaption>}
